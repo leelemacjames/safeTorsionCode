@@ -345,7 +345,8 @@
     <div class="container">
         <h1>🔐 Safe Primes: From Theory to Code</h1>
         <p class="subtitle">A pedagogical journey from group theory to cryptographic implementation</p>
-        
+        <p class="copyright">© Lee McCulloch James</p>
+
         <!-- SECTION 1: THE BASICS -->
         <div class="section">
             <h2>1. The Foundation: Why Do We Care About Group Structure?</h2>
@@ -526,13 +527,14 @@
             <h2>5. From Theory to Code: Cryptographic Implementation</h2>
             
             <div class="key-insight">
-                <h3>🔑 Why This Matters for Cryptography</h3>
-                <p><strong>Problem:</strong> Small-subgroup attacks in Diffie-Hellman and DSA</p>
-                <p style="margin-top: 10px;"><strong>Solution:</strong> Work in a subgroup of prime order</p>
-                <p style="margin-top: 10px;"><strong>Safe primes provide this automatically!</strong></p>
+                <h3>🔑 The Core Cryptographic Problem</h3>
+                <p><strong>Attack vector:</strong> Small-subgroup attacks in discrete logarithm protocols</p>
+                <p style="margin-top: 10px;"><strong>Root cause:</strong> If |F<sub>p</sub><sup>×</sup>| = p-1 has many small prime factors, an adversary can recover secrets modulo those small primes</p>
+                <p style="margin-top: 10px;"><strong>Solution:</strong> Work in a subgroup of prime order q, where q is large</p>
+                <p style="margin-top: 10px;"><strong>Safe primes guarantee this automatically!</strong></p>
             </div>
             
-            <h3>Classical Safe Prime Cryptography</h3>
+            <h3>Classical Safe Prime Cryptography (p = 2q+1)</h3>
             <div class="code-block">
 <span class="comment"># For a safe prime p = 2q + 1</span>
 <span class="keyword">def</span> <span class="function">setup_classical_safe_prime_group</span>(p):
@@ -546,24 +548,55 @@
     <span class="comment"># h generates the unique subgroup of order q (PRIME!)</span>
     <span class="comment"># Cofactor = 2</span>
     <span class="keyword">return</span> h, p
-    
-<span class="comment"># Example: Diffie-Hellman in safe prime group</span>
+
+<span class="comment"># Complete Diffie-Hellman Key Exchange</span>
 <span class="keyword">def</span> <span class="function">diffie_hellman_classical</span>(p, g):
-    <span class="comment"># Alice chooses secret a</span>
-    a = random.randint(1, p-2)
-    A = pow(g, a, p)  <span class="comment"># Public</span>
+    <span class="comment"># Alice chooses secret a ∈ [1, p-2]</span>
+    a = random.randint(1, p - 2)
+    A = pow(g, a, p)  <span class="comment"># Public key: g^a mod p</span>
     
-    <span class="comment"># Bob chooses secret b</span>
-    b = random.randint(1, p-2)
-    B = pow(g, b, p)  <span class="comment"># Public</span>
+    <span class="comment"># Bob chooses secret b ∈ [1, p-2]</span>
+    b = random.randint(1, p - 2)
+    B = pow(g, b, p)  <span class="comment"># Public key: g^b mod p</span>
     
-    <span class="comment"># Shared secret: g^(ab)</span>
-    shared_alice = pow(B, a, p)
-    shared_bob = pow(A, b, p)
-    <span class="keyword">return</span> shared_alice == shared_bob
+    <span class="comment"># Both compute the shared secret</span>
+    shared_alice = pow(B, a, p)  <span class="comment"># (g^b)^a = g^(ab)</span>
+    shared_bob = pow(A, b, p)    <span class="comment"># (g^a)^b = g^(ab)</span>
+    
+    <span class="keyword">assert</span> shared_alice == shared_bob
+    <span class="keyword">return</span> shared_alice
+
+<span class="comment"># ElGamal Encryption with Classical Safe Prime</span>
+<span class="keyword">def</span> <span class="function">elgamal_encrypt_classical</span>(p, g, public_key, message):
+    <span class="comment"># Ensure message m < p</span>
+    <span class="keyword">if</span> message >= p:
+        <span class="keyword">raise</span> ValueError(<span class="string">"Message too large"</span>)
+    
+    <span class="comment"># Choose ephemeral key k ∈ [1, p-2]</span>
+    k = random.randint(1, p - 2)
+    
+    <span class="comment"># Compute ciphertext pair (c1, c2)</span>
+    c1 = pow(g, k, p)                      <span class="comment"># g^k</span>
+    c2 = (message * pow(public_key, k, p)) % p  <span class="comment"># m · h^k</span>
+    
+    <span class="keyword">return</span> (c1, c2)
+
+<span class="keyword">def</span> <span class="function">elgamal_decrypt_classical</span>(p, private_key, ciphertext):
+    c1, c2 = ciphertext
+    
+    <span class="comment"># Compute s = c1^private_key = g^(k·private_key)</span>
+    s = pow(c1, private_key, p)
+    
+    <span class="comment"># Compute modular inverse of s</span>
+    s_inv = pow(s, p - 2, p)  <span class="comment"># Using Fermat's little theorem</span>
+    
+    <span class="comment"># Decrypt: m = c2 · s^(-1)</span>
+    message = (c2 * s_inv) % p
+    
+    <span class="keyword">return</span> message
             </div>
             
-            <h3>Eisenstein-Safe Prime Cryptography</h3>
+            <h3>Eisenstein-Safe Prime Cryptography (p = 6q+1)</h3>
             <div class="code-block">
 <span class="comment"># For an Eisenstein-safe prime p = 6q + 1</span>
 <span class="keyword">def</span> <span class="function">setup_eisenstein_safe_prime_group</span>(p):
@@ -578,15 +611,80 @@
     <span class="comment"># Cofactor = 6 (corresponding to μ₆ torsion)</span>
     <span class="keyword">return</span> h, p
 
-<span class="comment"># Advantage: Same security template, different arithmetic structure</span>
-<span class="comment"># Hexagonal symmetry may enable novel constructions</span>
+<span class="comment"># Same protocols work identically!</span>
+<span class="keyword">def</span> <span class="function">diffie_hellman_eisenstein</span>(p, g):
+    <span class="comment"># Identical to classical version</span>
+    a = random.randint(1, p - 2)
+    A = pow(g, a, p)
+    
+    b = random.randint(1, p - 2)
+    B = pow(g, b, p)
+    
+    shared_alice = pow(B, a, p)
+    shared_bob = pow(A, b, p)
+    
+    <span class="keyword">assert</span> shared_alice == shared_bob
+    <span class="keyword">return</span> shared_alice
+            </div>
+            
+            <div class="definition">
+                <strong>Critical Question: Why Use Eisenstein-Safe Primes?</strong>
+                The subset IS smaller—so what's the benefit?
+                
+                <p style="margin-top: 15px;"><strong>Practical Benefits:</strong></p>
+                <ol style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Compatibility with ternary/mod-3 arithmetic:</strong> p ≡ 1 (mod 3) enables efficient ternary expansions and mod-3 Fast Fourier Transforms</li>
+                    <li><strong>Hexagonal lattice constructions:</strong> Split primes naturally factor in ℤ[ω], enabling protocols on hexagonal lattices (potentially useful for lattice-based cryptography)</li>
+                    <li><strong>Cofactor = 6 vs 2:</strong> Larger cofactor provides additional structure for hash-to-curve operations in certain elliptic curve constructions</li>
+                    <li><strong>Number-theoretic properties:</strong> p ≡ 1 (mod 3) primes have different quadratic residue structure, which may benefit specific protocols</li>
+                </ol>
+                
+                <p style="margin-top: 15px;"><strong>Honest Assessment:</strong></p>
+                <p style="margin-top: 10px;">For <em>standard</em> Diffie-Hellman and ElGamal, Eisenstein-safe primes offer <strong>no security advantage</strong> over classical safe primes. Both provide a prime-order subgroup of the same size. The choice is purely about arithmetic convenience and potential future protocol designs.</p>
+                
+                <p style="margin-top: 10px;">The real value is <strong>theoretical completeness</strong>: demonstrating that the "safety" template can be formulated in different algebraic settings, each with its own torsion structure.</p>
+            </div>
+            
+            <div class="example">
+                <strong>Concrete Comparison: Same Security, Different Arithmetic</strong>
+                
+                <p style="margin-top: 10px;">Classical safe prime: p = 47 = 2×23 + 1</p>
+                <ul style="margin-left: 20px;">
+                    <li>Group order: 46 = 2 × 23</li>
+                    <li>Prime-order subgroup: size 23</li>
+                    <li>Congruence: 47 ≡ 2 (mod 3) [inert in ℤ[ω]]</li>
+                </ul>
+                
+                <p style="margin-top: 15px;">Eisenstein-safe prime: p = 43 = 6×7 + 1</p>
+                <ul style="margin-left: 20px;">
+                    <li>Group order: 42 = 6 × 7</li>
+                    <li>Prime-order subgroup: size 7</li>
+                    <li>Congruence: 43 ≡ 1 (mod 3) [split as (a+bω)(a+bω̄) in ℤ[ω]]</li>
+                </ul>
+                
+                <p style="margin-top: 15px;">Both provide a prime-order DLP group. The choice depends on protocol requirements, not inherent security differences.</p>
+            </div>
+            
+            <div class="interactive-box">
+                <h4>🔬 Interactive: Complete Encryption Example</h4>
+                <div class="input-group">
+                    <label>Type:</label>
+                    <select id="safetyType">
+                        <option value="classical">Classical Safe (p = 2q+1)</option>
+                        <option value="eisenstein">Eisenstein-Safe (p = 6q+1)</option>
+                    </select>
+                    <label>Message:</label>
+                    <input type="number" id="messageInput" value="42" min="1" max="100">
+                    <button onclick="demonstrateEncryption()">Encrypt & Decrypt</button>
+                </div>
+                <div id="encryptionResult" class="result-box"></div>
             </div>
             
             <div class="interactive-box">
                 <h4>🔬 Interactive: Generate Safe Prime for Crypto</h4>
                 <div class="input-group">
                     <label>Type:</label>
-                    <select id="safetyType">
+                    <select id="safetyType2">
                         <option value="classical">Classical Safe</option>
                         <option value="eisenstein">Eisenstein-Safe</option>
                     </select>
@@ -909,7 +1007,7 @@ Supports both Classical (p = 2q+1) and Eisenstein-safe (p = 6q+1)
         
         // Section 5: Generate crypto safe prime
         function generateCryptoSafePrime() {
-            const type = document.getElementById('safetyType').value;
+            const type = document.getElementById('safetyType2').value;
             const minVal = parseInt(document.getElementById('minValue').value);
             const resultDiv = document.getElementById('cryptoResult');
             
@@ -983,6 +1081,100 @@ Supports both Classical (p = 2q+1) and Eisenstein-safe (p = 6q+1)
             resultDiv.classList.add('show');
         }
         
+        // Demonstrate encryption
+        function demonstrateEncryption() {
+            const type = document.getElementById('safetyType').value;
+            const message = parseInt(document.getElementById('messageInput').value);
+            const resultDiv = document.getElementById('encryptionResult');
+            
+            let p, q, g, privateKey, publicKey;
+            
+            // Generate appropriate safe prime
+            if (type === 'classical') {
+                // Find small classical safe prime
+                q = 11; // Start with a known small Sophie Germain prime
+                p = 2 * q + 1; // p = 23
+                
+                // Simple generator for p=23 is 5
+                g = 5;
+                
+                // Generate keys
+                privateKey = 6; // Alice's private key (random, but fixed for demo)
+                publicKey = modPow(g, privateKey, p);
+                
+            } else {
+                // Find small Eisenstein-safe prime
+                q = 7;
+                p = 6 * q + 1; // p = 43
+                
+                // Simple generator for p=43 is 3
+                g = 3;
+                
+                // Generate keys
+                privateKey = 8; // Alice's private key
+                publicKey = modPow(g, privateKey, p);
+            }
+            
+            if (message >= p) {
+                resultDiv.textContent = `Error: Message (${message}) must be less than p (${p})`;
+                resultDiv.classList.add('show');
+                return;
+            }
+            
+            // ElGamal encryption
+            const k = 5; // Ephemeral key (random, but fixed for demo)
+            const c1 = modPow(g, k, p);
+            const c2 = (message * modPow(publicKey, k, p)) % p;
+            
+            // ElGamal decryption
+            const s = modPow(c1, privateKey, p);
+            const s_inv = modPow(s, p - 2, p); // Using Fermat's little theorem
+            const decrypted = (c2 * s_inv) % p;
+            
+            let result = `ElGamal ENCRYPTION DEMONSTRATION\n`;
+            result += `Type: ${type === 'classical' ? 'Classical Safe' : 'Eisenstein-Safe'}\n\n`;
+            result += `PARAMETERS:\n`;
+            result += `Prime p = ${p} = ${type === 'classical' ? '2' : '6'}×${q}+1\n`;
+            result += `Generator g = ${g}\n`;
+            result += `Group order: ${p-1} = ${type === 'classical' ? '2' : '6'}×${q}\n\n`;
+            
+            result += `KEY GENERATION:\n`;
+            result += `Private key (Alice): ${privateKey}\n`;
+            result += `Public key = g^(private) mod p = ${g}^${privateKey} mod ${p} = ${publicKey}\n\n`;
+            
+            result += `ENCRYPTION (m = ${message}):\n`;
+            result += `1. Choose ephemeral key k = ${k}\n`;
+            result += `2. c₁ = g^k mod p = ${g}^${k} mod ${p} = ${c1}\n`;
+            result += `3. c₂ = m·(public_key)^k mod p = ${message}·${publicKey}^${k} mod ${p} = ${c2}\n`;
+            result += `Ciphertext: (${c1}, ${c2})\n\n`;
+            
+            result += `DECRYPTION:\n`;
+            result += `1. s = c₁^(private) mod p = ${c1}^${privateKey} mod ${p} = ${s}\n`;
+            result += `2. s⁻¹ mod p = ${s_inv}\n`;
+            result += `3. m = c₂·s⁻¹ mod p = ${c2}·${s_inv} mod ${p} = ${decrypted}\n\n`;
+            
+            result += `✓ Decrypted message: ${decrypted}\n`;
+            result += `✓ Original message: ${message}\n`;
+            result += decrypted === message ? `✓ SUCCESS!` : `✗ FAILED`;
+            
+            resultDiv.textContent = result;
+            resultDiv.classList.add('show');
+        }
+        
+        // Modular exponentiation helper
+        function modPow(base, exp, mod) {
+            let result = 1;
+            base = base % mod;
+            while (exp > 0) {
+                if (exp % 2 === 1) {
+                    result = (result * base) % mod;
+                }
+                exp = Math.floor(exp / 2);
+                base = (base * base) % mod;
+            }
+            return result;
+        }
+        
         // Initialize on load
         window.onload = function() {
             findSafePrimes();
@@ -990,3 +1182,4 @@ Supports both Classical (p = 2q+1) and Eisenstein-safe (p = 6q+1)
     </script>
 </body>
 </html>
+
