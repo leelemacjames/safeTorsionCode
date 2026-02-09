@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safe Primes: From Theory to Code</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+        
+        .section {
+            background: #f7fafc;
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .section h3 {
+            color: #4a5568;
+            margin: 20px 0 10px 0;
+            font-size: 1.3em;
+        }
+        
+        .definition {
+            background: #edf2f7;
+            padding: 20px;
+            border-left: 4px solid #f093fb;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .definition strong {
+            color: #742a2a;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .example {
+            background: #fffbeb;
+            padding: 20px;
+            border-left: 4px solid #f59e0b;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .example strong {
+            color: #92400e;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .interactive-box {
+            background: white;
+            padding: 25px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .interactive-box h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .input-group label {
+            font-weight: 600;
+            color: #4a5568;
+            min-width: 80px;
+        }
+        
+        input[type="number"] {
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 16px;
+            width: 150px;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result-box {
+            background: #e6fffa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            display: none;
+        }
+        
+        .result-box.show {
+            display: block;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .code-block .comment {
+            color: #90cdf4;
+        }
+        
+        .code-block .keyword {
+            color: #f093fb;
+        }
+        
+        .code-block .function {
+            color: #fbd38d;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .comparison-table tr:nth-child(even) {
+            background: #f7fafc;
+        }
+        
+        .highlight-classical {
+            background: #f093fb;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
+        .highlight-eisenstein {
+            background: #4facfe;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
+        .math {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+        }
+        
+        .grid-visual {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 8px;
+            margin: 20px 0;
+        }
+        
+        .grid-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9em;
+            cursor: help;
+        }
+        
+        .grid-cell.classical {
+            background: #f093fb;
+            color: white;
+        }
+        
+        .grid-cell.eisenstein {
+            background: #4facfe;
+            color: white;
+        }
+        
+        .grid-cell.both {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+            color: white;
+        }
+        
+        .grid-cell.neither {
+            background: #e6fffa;
+            color: #234e52;
+        }
+        
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            color: #718096;
+            font-size: 0.9em;
+        }
+        
+        .key-insight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .key-insight h3 {
+            color: white;
+            margin-bottom: 15px;
+        }
+        
+        .torsion-visual {
+            display: flex;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .torsion-box {
+            flex: 1;
+            min-width: 250px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .torsion-box h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .element-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        
+        .element {
+            padding: 8px 12px;
+            background: #edf2f7;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .element.torsion {
+            background: #fed7d7;
+            border: 2px solid #fc8181;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .nav-buttons button {
+            min-width: 150px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Safe Primes: From Theory to Code</h1>
+        <p class="subtitle">A pedagogical journey from group theory to cryptographic implementation</p>
+        
+        <!-- SECTION 1: THE BASICS -->
+        <div class="section">
+            <h2>1. The Foundation: Why Do We Care About Group Structure?</h2>
+            
+            <p>In cryptography, we work with the multiplicative group of a finite field. For a prime <span class="math">p</span>, this is:</p>
+            
+            <div class="definition">
+                <strong>The Multiplicative Group F<sub>p</sub><sup>×</sup></strong>
+                The set {1, 2, 3, ..., p-1} with multiplication modulo p forms a cyclic group of order p-1.
+            </div>
+            
+            <div class="example">
+                <strong>Example: p = 23</strong>
+                F<sub>23</sub><sup>×</sup> = {1, 2, 3, ..., 22}<br>
+                Size: |F<sub>23</sub><sup>×</sup>| = 22 = 2 × 11
+            </div>
+            
+            <div class="interactive-box">
+                <h4>🔬 Interactive: Explore a Multiplicative Group</h4>
+                <div class="input-group">
+                    <label>Prime p:</label>
+                    <input type="number" id="primeInput1" value="23" min="3" max="100">
+                    <button onclick="analyzeGroup()">Analyze Group</button>
+                </div>
+                <div id="groupResult" class="result-box"></div>
+            </div>
+        </div>
+        
+        <!-- SECTION 2: TORSION -->
+        <div class="section">
+            <h2>2. Understanding Torsion: The Unavoidable Small Elements</h2>
+            
+            <p>Every finite group has some elements of small order. These are called <strong>torsion elements</strong>.</p>
+            
+            <div class="definition">
+                <strong>Torsion in F<sub>p</sub><sup>×</sup></strong>
+                The elements {1, -1} always satisfy x² ≡ 1 (mod p). These have order dividing 2 and cannot be avoided—they exist for EVERY prime p.
+                <br><br>
+                More generally: Torsion = the "small-order elements that are always present"
+            </div>
+            
+            <div class="torsion-visual">
+                <div class="torsion-box">
+                    <h4>In ℤ (Classical)</h4>
+                    <p><strong>Unit group:</strong> {±1}</p>
+                    <div class="element-group">
+                        <div class="element torsion">+1</div>
+                        <div class="element torsion">-1</div>
+                    </div>
+                    <p style="margin-top: 15px;">Size of torsion: <strong>2</strong></p>
+                </div>
+                
+                <div class="torsion-box">
+                    <h4>In ℤ[ω] (Eisenstein)</h4>
+                    <p><strong>Unit group:</strong> μ₆ = {±1, ±ω, ±ω²}</p>
+                    <div class="element-group">
+                        <div class="element torsion">+1</div>
+                        <div class="element torsion">-1</div>
+                        <div class="element torsion">ω</div>
+                        <div class="element torsion">-ω</div>
+                        <div class="element torsion">ω²</div>
+                        <div class="element torsion">-ω²</div>
+                    </div>
+                    <p style="margin-top: 15px;">Size of torsion: <strong>6</strong></p>
+                </div>
+            </div>
+            
+            <div class="key-insight">
+                <h3>💡 Key Insight: Safety = Factoring Out Torsion</h3>
+                <p>A "safe" prime is one where, after removing the unavoidable torsion, what remains has prime order.</p>
+                <p style="margin-top: 10px;">
+                    Classical safe: (p - 1) / 2 = q (prime)<br>
+                    Eisenstein safe: (p - 1) / 6 = q (prime)
+                </p>
+            </div>
+            
+            <div class="interactive-box">
+                <h4>🔬 Interactive: Visualize Torsion Quotient</h4>
+                <div class="input-group">
+                    <label>Prime p:</label>
+                    <input type="number" id="primeInput2" value="23" min="5" max="200">
+                    <button onclick="analyzeTorsion()">Analyze Torsion</button>
+                </div>
+                <div id="torsionResult" class="result-box"></div>
+            </div>
+        </div>
+        
+        <!-- SECTION 3: THE DICHOTOMY -->
+        <div class="section">
+            <h2>3. The Beautiful Dichotomy: Split vs Inert</h2>
+            
+            <p>Primes behave differently in ℤ[ω] depending on their congruence class modulo 3:</p>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>Inert (p ≡ 2 mod 3)</th>
+                        <th>Split (p ≡ 1 mod 3)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Behavior in ℤ[ω]</strong></td>
+                        <td>Stays prime</td>
+                        <td>Factors as p = ππ̄</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Norm</strong></td>
+                        <td>N(p) = p²</td>
+                        <td>N(π) = p</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Safety quotient</strong></td>
+                        <td>(p² - 1) / 6</td>
+                        <td>(p - 1) / 6</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Can be safe?</strong></td>
+                        <td>❌ NO (always composite for p > 5)</td>
+                        <td>✅ YES (can be prime)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Classical safe primes</strong></td>
+                        <td><span class="highlight-classical">p = 2q+1 lives HERE</span></td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Eisenstein-safe primes</strong></td>
+                        <td>-</td>
+                        <td><span class="highlight-eisenstein">p = 6q+1 lives HERE</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="example">
+                <strong>Example: Why inert quotient is always composite</strong>
+                For p ≡ 2 (mod 3) with p > 5:<br>
+                p ≡ 5 (mod 6), so p + 1 = 6m for some m ≥ 2<br>
+                Therefore: (p² - 1) / 6 = (p - 1)(p + 1) / 6 = (p - 1) · m<br>
+                Both factors ≥ 2, so the quotient is composite!
+            </div>
+            
+            <div class="interactive-box">
+                <h4>🔬 Interactive: Test the Dichotomy</h4>
+                <div class="input-group">
+                    <label>Prime p:</label>
+                    <input type="number" id="primeInput3" value="23" min="5" max="500">
+                    <button onclick="testDichotomy()">Analyze</button>
+                </div>
+                <div id="dichotomyResult" class="result-box"></div>
+            </div>
+        </div>
+        
+        <!-- SECTION 4: EXAMPLES -->
+        <div class="section">
+            <h2>4. Concrete Examples: The Two Types of Safety</h2>
+            
+            <h3>Classical Safe Primes (p = 2q+1, inert in ℤ[ω])</h3>
+            <div id="classicalExamples" class="grid-visual"></div>
+            
+            <h3>Eisenstein-Safe Primes (p = 6q+1, split in ℤ[ω])</h3>
+            <div id="eisensteinExamples" class="grid-visual"></div>
+            
+            <div class="interactive-box">
+                <h4>🔬 Interactive: Find Safe Primes</h4>
+                <div class="input-group">
+                    <label>Up to:</label>
+                    <input type="number" id="limitInput" value="100" min="10" max="500">
+                    <button onclick="findSafePrimes()">Find Safe Primes</button>
+                </div>
+                <div id="safePrimesResult" class="result-box"></div>
+            </div>
+        </div>
+        
+        <!-- SECTION 5: CRYPTOGRAPHIC APPLICATION -->
+        <div class="section">
+            <h2>5. From Theory to Code: Cryptographic Implementation</h2>
+            
+            <div class="key-insight">
+                <h3>🔑 Why This Matters for Cryptography</h3>
+                <p><strong>Problem:</strong> Small-subgroup attacks in Diffie-Hellman and DSA</p>
+                <p style="margin-top: 10px;"><strong>Solution:</strong> Work in a subgroup of prime order</p>
+                <p style="margin-top: 10px;"><strong>Safe primes provide this automatically!</strong></p>
+            </div>
+            
+            <h3>Classical Safe Prime Cryptography</h3>
+            <div class="code-block">
+<span class="comment"># For a safe prime p = 2q + 1</span>
+<span class="keyword">def</span> <span class="function">setup_classical_safe_prime_group</span>(p):
+    <span class="comment"># |F_p^×| = p - 1 = 2q</span>
+    <span class="comment"># Find a generator g of F_p^×</span>
+    g = find_generator(p)
+    
+    <span class="comment"># Compute h = g^2 (squares subgroup)</span>
+    h = pow(g, 2, p)
+    
+    <span class="comment"># h generates the unique subgroup of order q (PRIME!)</span>
+    <span class="comment"># Cofactor = 2</span>
+    <span class="keyword">return</span> h, p
+    
+<span class="comment"># Example: Diffie-Hellman in safe prime group</span>
+<span class="keyword">def</span> <span class="function">diffie_hellman_classical</span>(p, g):
+    <span class="comment"># Alice chooses secret a</span>
+    a = random.randint(1, p-2)
+    A = pow(g, a, p)  <span class="comment"># Public</span>
+    
+    <span class="comment"># Bob chooses secret b</span>
+    b = random.randint(1, p-2)
+    B = pow(g, b, p)  <span class="comment"># Public</span>
+    
+    <span class="comment"># Shared secret: g^(ab)</span>
+    shared_alice = pow(B, a, p)
+    shared_bob = pow(A, b, p)
+    <span class="keyword">return</span> shared_alice == shared_bob
+            </div>
+            
+            <h3>Eisenstein-Safe Prime Cryptography</h3>
+            <div class="code-block">
+<span class="comment"># For an Eisenstein-safe prime p = 6q + 1</span>
+<span class="keyword">def</span> <span class="function">setup_eisenstein_safe_prime_group</span>(p):
+    <span class="comment"># |F_p^×| = p - 1 = 6q</span>
+    <span class="comment"># Find a generator g of F_p^×</span>
+    g = find_generator(p)
+    
+    <span class="comment"># Compute h = g^6 (sixth powers subgroup)</span>
+    h = pow(g, 6, p)
+    
+    <span class="comment"># h generates the unique subgroup of order q (PRIME!)</span>
+    <span class="comment"># Cofactor = 6 (corresponding to μ₆ torsion)</span>
+    <span class="keyword">return</span> h, p
+
+<span class="comment"># Advantage: Same security template, different arithmetic structure</span>
+<span class="comment"># Hexagonal symmetry may enable novel constructions</span>
+            </div>
+            
+            <div class="interactive-box">
+                <h4>🔬 Interactive: Generate Safe Prime for Crypto</h4>
+                <div class="input-group">
+                    <label>Type:</label>
+                    <select id="safetyType">
+                        <option value="classical">Classical Safe</option>
+                        <option value="eisenstein">Eisenstein-Safe</option>
+                    </select>
+                    <label>Min value:</label>
+                    <input type="number" id="minValue" value="100" min="10" max="1000">
+                    <button onclick="generateCryptoSafePrime()">Generate</button>
+                </div>
+                <div id="cryptoResult" class="result-box"></div>
+            </div>
+        </div>
+        
+        <!-- SECTION 6: COMPLETE IMPLEMENTATION -->
+        <div class="section">
+            <h2>6. Complete Implementation: Python Code</h2>
+            
+            <div class="code-block">
+<span class="comment">#!/usr/bin/env python3</span>
+<span class="comment">"""
+Safe Prime Generator for Cryptographic Applications
+Supports both Classical (p = 2q+1) and Eisenstein-safe (p = 6q+1)
+"""</span>
+
+<span class="keyword">from</span> math <span class="keyword">import</span> isqrt
+<span class="keyword">import</span> random
+
+<span class="keyword">def</span> <span class="function">is_prime</span>(n):
+    <span class="comment">"""Miller-Rabin primality test"""</span>
+    <span class="keyword">if</span> n &lt; 2: <span class="keyword">return</span> False
+    <span class="keyword">if</span> n == 2 <span class="keyword">or</span> n == 3: <span class="keyword">return</span> True
+    <span class="keyword">if</span> n % 2 == 0: <span class="keyword">return</span> False
+    
+    <span class="comment"># Write n-1 as 2^r * d</span>
+    r, d = 0, n - 1
+    <span class="keyword">while</span> d % 2 == 0:
+        r += 1
+        d //= 2
+    
+    <span class="comment"># Test with several witnesses</span>
+    <span class="keyword">for</span> _ <span class="keyword">in</span> range(10):
+        a = random.randint(2, n - 2)
+        x = pow(a, d, n)
+        
+        <span class="keyword">if</span> x == 1 <span class="keyword">or</span> x == n - 1:
+            <span class="keyword">continue</span>
+        
+        <span class="keyword">for</span> _ <span class="keyword">in</span> range(r - 1):
+            x = pow(x, 2, n)
+            <span class="keyword">if</span> x == n - 1:
+                <span class="keyword">break</span>
+        <span class="keyword">else</span>:
+            <span class="keyword">return</span> False
+    
+    <span class="keyword">return</span> True
+
+<span class="keyword">def</span> <span class="function">find_classical_safe_prime</span>(min_val=100):
+    <span class="comment">"""Find classical safe prime p = 2q+1"""</span>
+    q = min_val // 2
+    <span class="keyword">while</span> True:
+        <span class="keyword">if</span> is_prime(q):
+            p = 2 * q + 1
+            <span class="keyword">if</span> is_prime(p):
+                <span class="keyword">return</span> p, q
+        q += 1
+
+<span class="keyword">def</span> <span class="function">find_eisenstein_safe_prime</span>(min_val=100):
+    <span class="comment">"""Find Eisenstein-safe prime p = 6q+1"""</span>
+    q = min_val // 6
+    <span class="keyword">while</span> True:
+        <span class="keyword">if</span> is_prime(q):
+            p = 6 * q + 1
+            <span class="keyword">if</span> is_prime(p):
+                <span class="keyword">return</span> p, q
+        q += 1
+
+<span class="keyword">def</span> <span class="function">find_generator</span>(p):
+    <span class="comment">"""Find a generator of F_p^×"""</span>
+    <span class="keyword">for</span> g <span class="keyword">in</span> range(2, p):
+        <span class="comment"># Check if g has order p-1</span>
+        <span class="keyword">if</span> pow(g, p-1, p) == 1 <span class="keyword">and</span> pow(g, (p-1)//2, p) != 1:
+            <span class="keyword">return</span> g
+    <span class="keyword">return</span> None
+
+<span class="comment"># Example usage:</span>
+<span class="keyword">if</span> __name__ == "__main__":
+    <span class="comment"># Generate classical safe prime</span>
+    p_classical, q_classical = find_classical_safe_prime(200)
+    print(f"Classical safe prime: p = {p_classical} = 2×{q_classical}+1")
+    print(f"Congruence: {p_classical} ≡ {p_classical % 3} (mod 3) [inert]")
+    
+    <span class="comment"># Generate Eisenstein-safe prime</span>
+    p_eisenstein, q_eisenstein = find_eisenstein_safe_prime(200)
+    print(f"\nEisenstein-safe prime: p = {p_eisenstein} = 6×{q_eisenstein}+1")
+    print(f"Congruence: {p_eisenstein} ≡ {p_eisenstein % 3} (mod 3) [split]")
+    
+    <span class="comment"># Setup cryptographic groups</span>
+    g_classical = find_generator(p_classical)
+    h_classical = pow(g_classical, 2, p_classical)
+    print(f"\nClassical group: generator h = {h_classical} of order {q_classical}")
+    
+    g_eisenstein = find_generator(p_eisenstein)
+    h_eisenstein = pow(g_eisenstein, 6, p_eisenstein)
+    print(f"Eisenstein group: generator h = {h_eisenstein} of order {q_eisenstein}")
+            </div>
+        </div>
+        
+        <p class="copyright">© Lee McCulloch James</p>
+    </div>
+    
+    <script>
+        // Utility functions
+        function isPrime(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            for (let i = 3; i * i <= n; i += 2) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+        
+        function factorize(n) {
+            const factors = [];
+            let d = 2;
+            while (d * d <= n) {
+                while (n % d === 0) {
+                    factors.push(d);
+                    n /= d;
+                }
+                d++;
+            }
+            if (n > 1) factors.push(n);
+            return factors;
+        }
+        
+        // Section 1: Analyze group
+        function analyzeGroup() {
+            const p = parseInt(document.getElementById('primeInput1').value);
+            const resultDiv = document.getElementById('groupResult');
+            
+            if (!isPrime(p)) {
+                resultDiv.textContent = `${p} is not prime!`;
+                resultDiv.classList.add('show');
+                return;
+            }
+            
+            const order = p - 1;
+            const factors = factorize(order);
+            const uniqueFactors = [...new Set(factors)];
+            
+            let result = `Prime p = ${p}\n`;
+            result += `Group order: |F_${p}^×| = ${order}\n`;
+            result += `Factorization: ${order} = ${factors.join(' × ')}\n\n`;
+            result += `Possible element orders: `;
+            
+            // Find divisors
+            const divisors = [];
+            for (let i = 1; i <= order; i++) {
+                if (order % i === 0) divisors.push(i);
+            }
+            result += divisors.join(', ');
+            
+            resultDiv.textContent = result;
+            resultDiv.classList.add('show');
+        }
+        
+        // Section 2: Analyze torsion
+        function analyzeTorsion() {
+            const p = parseInt(document.getElementById('primeInput2').value);
+            const resultDiv = document.getElementById('torsionResult');
+            
+            if (!isPrime(p)) {
+                resultDiv.textContent = `${p} is not prime!`;
+                resultDiv.classList.add('show');
+                return;
+            }
+            
+            const order = p - 1;
+            const classicalQuotient = order / 2;
+            const eisensteinQuotient = order / 6;
+            
+            let result = `Prime p = ${p}\n`;
+            result += `Group order: ${order}\n\n`;
+            
+            result += `CLASSICAL TORSION (size 2):\n`;
+            result += `Quotient: (p-1)/2 = ${classicalQuotient}`;
+            if (Number.isInteger(classicalQuotient) && isPrime(classicalQuotient)) {
+                result += ` ← PRIME! ✓\n`;
+                result += `This is a CLASSICAL SAFE PRIME\n`;
+            } else if (Number.isInteger(classicalQuotient)) {
+                result += ` = ${factorize(classicalQuotient).join(' × ')} (composite)\n`;
+            } else {
+                result += ` (not an integer)\n`;
+            }
+            
+            result += `\nEISENSTEIN TORSION (size 6):\n`;
+            result += `Quotient: (p-1)/6 = ${eisensteinQuotient}`;
+            if (Number.isInteger(eisensteinQuotient) && isPrime(eisensteinQuotient)) {
+                result += ` ← PRIME! ✓\n`;
+                result += `This is an EISENSTEIN-SAFE PRIME\n`;
+            } else if (Number.isInteger(eisensteinQuotient)) {
+                result += ` = ${factorize(Math.floor(eisensteinQuotient)).join(' × ')} (composite)\n`;
+            } else {
+                result += ` (not an integer)\n`;
+            }
+            
+            resultDiv.textContent = result;
+            resultDiv.classList.add('show');
+        }
+        
+        // Section 3: Test dichotomy
+        function testDichotomy() {
+            const p = parseInt(document.getElementById('primeInput3').value);
+            const resultDiv = document.getElementById('dichotomyResult');
+            
+            if (!isPrime(p)) {
+                resultDiv.textContent = `${p} is not prime!`;
+                resultDiv.classList.add('show');
+                return;
+            }
+            
+            const mod3 = p % 3;
+            let result = `Prime p = ${p}\n`;
+            result += `Congruence: ${p} ≡ ${mod3} (mod 3)\n\n`;
+            
+            if (mod3 === 0) {
+                result += `p = 3 (ramified prime)\n`;
+            } else if (mod3 === 2) {
+                result += `Type: INERT in ℤ[ω]\n`;
+                result += `Classical safe quotient: (p-1)/2 = ${(p-1)/2}`;
+                if (isPrime((p-1)/2)) {
+                    result += ` (PRIME!)\n`;
+                } else {
+                    result += ` = ${factorize((p-1)/2).join(' × ')}\n`;
+                }
+                const eisenQuot = (p*p - 1) / 6;
+                result += `\nEisenstein quotient: (p²-1)/6 = ${eisenQuot}\n`;
+                result += `Factorization: ${factorize(eisenQuot).join(' × ')}\n`;
+                result += `\n❌ ALWAYS COMPOSITE for p > 5 (proof in paper)`;
+            } else {
+                result += `Type: SPLIT in ℤ[ω] (p = ππ̄)\n`;
+                result += `Classical safe quotient: (p-1)/2 = ${(p-1)/2}`;
+                if (isPrime((p-1)/2)) {
+                    result += ` (PRIME!)\n`;
+                } else {
+                    result += ` = ${factorize((p-1)/2).join(' × ')}\n`;
+                }
+                const eisenQuot = (p - 1) / 6;
+                result += `\nEisenstein quotient: (p-1)/6 = ${eisenQuot}`;
+                if (Number.isInteger(eisenQuot) && isPrime(eisenQuot)) {
+                    result += ` (PRIME!)\n`;
+                    result += `\n✓ This IS Eisenstein-safe!`;
+                } else if (Number.isInteger(eisenQuot)) {
+                    result += ` = ${factorize(eisenQuot).join(' × ')}\n`;
+                } else {
+                    result += ` (not an integer)\n`;
+                }
+            }
+            
+            resultDiv.textContent = result;
+            resultDiv.classList.add('show');
+        }
+        
+        // Section 4: Find safe primes
+        function findSafePrimes() {
+            const limit = parseInt(document.getElementById('limitInput').value);
+            const resultDiv = document.getElementById('safePrimesResult');
+            
+            const classical = [];
+            const eisenstein = [];
+            
+            for (let p = 5; p <= limit; p++) {
+                if (!isPrime(p)) continue;
+                
+                if ((p-1) % 2 === 0 && isPrime((p-1)/2)) {
+                    classical.push(p);
+                }
+                
+                if ((p-1) % 6 === 0 && isPrime((p-1)/6)) {
+                    eisenstein.push(p);
+                }
+            }
+            
+            let result = `Safe primes up to ${limit}:\n\n`;
+            result += `CLASSICAL SAFE (p = 2q+1, inert):\n`;
+            result += classical.join(', ') || 'none';
+            result += `\n\nEISENSTEIN-SAFE (p = 6q+1, split):\n`;
+            result += eisenstein.join(', ') || 'none';
+            result += `\n\nCounts:\n`;
+            result += `Classical: ${classical.length}\n`;
+            result += `Eisenstein: ${eisenstein.length}`;
+            
+            resultDiv.textContent = result;
+            resultDiv.classList.add('show');
+            
+            // Update visual grids
+            displaySafePrimeGrid('classicalExamples', classical.slice(0, 20), 'classical');
+            displaySafePrimeGrid('eisensteinExamples', eisenstein.slice(0, 20), 'eisenstein');
+        }
+        
+        function displaySafePrimeGrid(elementId, primes, type) {
+            const grid = document.getElementById(elementId);
+            grid.innerHTML = '';
+            
+            primes.forEach(p => {
+                const cell = document.createElement('div');
+                cell.className = `grid-cell ${type}`;
+                cell.textContent = p;
+                
+                if (type === 'classical') {
+                    const q = (p - 1) / 2;
+                    cell.title = `p = ${p} = 2×${q}+1, p ≡ ${p%3} (mod 3)`;
+                } else {
+                    const q = (p - 1) / 6;
+                    cell.title = `p = ${p} = 6×${q}+1, p ≡ ${p%3} (mod 3)`;
+                }
+                
+                grid.appendChild(cell);
+            });
+        }
+        
+        // Section 5: Generate crypto safe prime
+        function generateCryptoSafePrime() {
+            const type = document.getElementById('safetyType').value;
+            const minVal = parseInt(document.getElementById('minValue').value);
+            const resultDiv = document.getElementById('cryptoResult');
+            
+            let result = '';
+            
+            if (type === 'classical') {
+                let q = Math.floor(minVal / 2);
+                let found = false;
+                let p, actualQ;
+                
+                for (let i = 0; i < 1000; i++) {
+                    if (isPrime(q)) {
+                        p = 2 * q + 1;
+                        if (isPrime(p)) {
+                            actualQ = q;
+                            found = true;
+                            break;
+                        }
+                    }
+                    q++;
+                }
+                
+                if (found) {
+                    result = `CLASSICAL SAFE PRIME GENERATED:\n\n`;
+                    result += `p = ${p}\n`;
+                    result += `q = ${actualQ}\n`;
+                    result += `Formula: p = 2q + 1\n`;
+                    result += `Congruence: ${p} ≡ ${p%3} (mod 3) [inert]\n\n`;
+                    result += `Group structure:\n`;
+                    result += `|F_${p}^×| = ${p-1} = 2 × ${actualQ}\n`;
+                    result += `Torsion: {±1} (size 2)\n`;
+                    result += `Prime-order subgroup: size ${actualQ}\n`;
+                    result += `Cofactor: 2`;
+                } else {
+                    result = `No classical safe prime found in range. Try a larger minimum.`;
+                }
+            } else {
+                let q = Math.floor(minVal / 6);
+                let found = false;
+                let p, actualQ;
+                
+                for (let i = 0; i < 1000; i++) {
+                    if (isPrime(q)) {
+                        p = 6 * q + 1;
+                        if (isPrime(p)) {
+                            actualQ = q;
+                            found = true;
+                            break;
+                        }
+                    }
+                    q++;
+                }
+                
+                if (found) {
+                    result = `EISENSTEIN-SAFE PRIME GENERATED:\n\n`;
+                    result += `p = ${p}\n`;
+                    result += `q = ${actualQ}\n`;
+                    result += `Formula: p = 6q + 1\n`;
+                    result += `Congruence: ${p} ≡ ${p%3} (mod 3) [split]\n\n`;
+                    result += `Group structure:\n`;
+                    result += `|F_${p}^×| = ${p-1} = 6 × ${actualQ}\n`;
+                    result += `Torsion: μ₆ = {±1, ±ω, ±ω²} (size 6)\n`;
+                    result += `Prime-order subgroup: size ${actualQ}\n`;
+                    result += `Cofactor: 6`;
+                } else {
+                    result = `No Eisenstein-safe prime found in range. Try a larger minimum.`;
+                }
+            }
+            
+            resultDiv.textContent = result;
+            resultDiv.classList.add('show');
+        }
+        
+        // Initialize on load
+        window.onload = function() {
+            findSafePrimes();
+        };
+    </script>
+</body>
+</html>
